@@ -28,7 +28,6 @@ export default function AdminLoginPage() {
     setIsLoading(true);
 
     try {
-      // Sesuaikan endpoint API login backend Anda
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -40,18 +39,12 @@ export default function AdminLoginPage() {
       if (!res.ok) {
         throw new Error(data.message || "Email atau password tidak valid.");
       }
-
-      // Validasi agar hanya Amil dan Superadmin yang bisa masuk lewat gerbang ini
       const role = data.user?.role?.toLowerCase();
       if (role !== "superadmin" && role !== "amil") {
         throw new Error("Akses ditolak. Akun ini bukan Amil atau Superadmin.");
       }
-
-      // Simpan token sesuai mekanisme auth Anda (cookie / localStorage / context)
       localStorage.setItem("admin_token", data.token);
       localStorage.setItem("admin_role", role);
-
-      // Arahkan ke dashboard sesuai role
       if (role === "superadmin") {
         window.location.href = "/admin/superadmin/dashboard";
       } else {
