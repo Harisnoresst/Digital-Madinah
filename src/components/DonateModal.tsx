@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   X, Check, Loader2, HeartHandshake, Banknote, QrCode, Wallet, ArrowLeft, ArrowRight,
-  Copy, ShieldCheck, Sparkles,
+  Copy, ShieldCheck, Sparkles, Mail,
 } from 'lucide-react';
 import { apiError, formatRupiah, submitDonation } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
@@ -15,13 +15,11 @@ const paymentMethods: { id: Method; label: string; desc: string; icon: typeof Ba
   { id: 'qris', label: 'QRIS', desc: 'Semua aplikasi pembayaran', icon: QrCode },
   { id: 'ewallet', label: 'E-Wallet', desc: 'GoPay, OVO, DANA, ShopeePay', icon: Wallet },
 ];
-const payHints: Record<Method, string> = {
-  transfer: 'Instruksi transfer dan nomor rekening resmi akan dikirim ke kontak Anda.',
-  qris: 'Kode QRIS akan dikirim ke kontak Anda. Pindai dengan aplikasi pembayaran favorit.',
-  ewallet: 'Tautan pembayaran e-wallet akan dikirim ke kontak Anda.',
-};
 const nominalPresets = [50000, 100000, 250000, 500000, 1000000];
 const steps = ['Nominal', 'Data', 'Bayar'];
+
+const EWALLET_NUMBER = '0898-7096-566';
+const EWALLET_HOLDER = 'Yayasan Digital Madinah (GoPay / OVO / DANA / ShopeePay)';
 
 export default function DonateModal() {
   const { donate, closeDonate, reload, user, settings } = useApp();
@@ -39,7 +37,7 @@ export default function DonateModal() {
   const [anonymous, setAnonymous] = useState(false);
   const [method, setMethod] = useState<Method>('transfer');
   const [code, setCode] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'code' | 'dest' | null>(null);
 
   useEffect(() => {
     if (!donate) return;
@@ -54,7 +52,7 @@ export default function DonateModal() {
     setAnonymous(Boolean(user?.anonymousDefault));
     setFundType(donate.fundType ?? donate.campaign?.category ?? 'Sedekah');
     setMethod('transfer');
-    setCopied(false);
+    setCopiedKey(null);
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeDonate();
     window.addEventListener('keydown', onKey);
@@ -106,15 +104,21 @@ export default function DonateModal() {
     }
   };
 
-  const copy = async () => {
+  const copyText = async (text: string, key: 'code' | 'dest') => {
     try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       /* clipboard bisa diblokir; abaikan */
     }
   };
+
+  const bankAccount = settings?.bank_account || '7189-2034-55 a.n. Yayasan Digital Madinah';
+  const trimmedContact = contact.trim();
+  const notifiedEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedContact)
+    ? trimmedContact
+    : user?.email ?? null;
 
   const slide = dir === 'fwd' ? 'animate-[pageIn_0.35s_ease-out_both]' : 'animate-[fadeIn_0.35s_ease-out_both]';
 
@@ -190,45 +194,110 @@ export default function DonateModal() {
         {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto">
           {step === 3 ? (
-            <div className="flex flex-col items-center px-6 py-10 text-center sm:px-8">
-              <span className="relative flex h-20 w-20 items-center justify-center">
+            <div className="flex flex-col items-center px-6 py-8 text-center sm:px-8">
+              <span className="relative flex h-16 w-16 items-center justify-center">
                 <span className="absolute inset-0 animate-ping rounded-full bg-primary-200/70 [animation-iteration-count:2]" />
-                <span className="relative flex h-20 w-20 animate-pop items-center justify-center rounded-full bg-primary-600 shadow-lg shadow-primary-600/40">
-                  <Check className="h-10 w-10 text-white" strokeWidth={3} />
+                <span className="relative flex h-16 w-16 animate-pop items-center justify-center rounded-full bg-primary-600 shadow-lg shadow-primary-600/40">
+                  <Check className="h-8 w-8 text-white" strokeWidth={3} />
                 </span>
               </span>
-              <h4 className="mt-6 animate-slide-up font-display text-2xl font-extrabold text-gray-900">
+              <h4 className="mt-5 animate-slide-up font-display text-2xl font-extrabold text-gray-900">
                 Jazakumullah khairan!
               </h4>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-gray-600">
                 Donasi <strong className="text-gray-900">{formatRupiah(amount)}</strong> untuk{' '}
-                {campaign ? campaign.title : `${fundType} umum`} telah tercatat dan menunggu verifikasi pembayaran. Semoga menjadi amal yang mengalir.
+                {campaign ? campaign.title : `${fundType} umum`} telah tercatat dan menunggu verifikasi pembayaran.
               </p>
 
+              {/* Kode Donasi */}
               <button
-                onClick={copy}
-                className="group mt-6 flex w-full items-center justify-between rounded-2xl border border-dashed border-primary-300 bg-primary-50 px-5 py-3.5 text-left transition hover:bg-primary-100"
+                type="button"
+                onClick={() => copyText(code, 'code')}
+                className="group mt-5 flex w-full items-center justify-between rounded-2xl border border-dashed border-primary-300 bg-primary-50 px-5 py-3.5 text-left transition hover:bg-primary-100"
               >
                 <span>
                   <span className="block text-[11px] font-semibold uppercase tracking-wider text-primary-700">Kode donasi Anda</span>
                   <span className="font-display text-xl font-extrabold tracking-widest text-primary-900">{code}</span>
                 </span>
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-primary-700">
-                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                  {copied ? 'Tersalin' : 'Salin'}
+                  {copiedKey === 'code' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copiedKey === 'code' ? 'Tersalin' : 'Salin'}
                 </span>
               </button>
 
-              <ol className="mt-6 w-full space-y-3 text-left text-sm text-gray-600">
+              {/* Kartu Tujuan Pembayaran Sesuai Metode */}
+              <div className="mt-4 w-full rounded-2xl border border-gray-200 bg-gray-50 p-4 text-left">
+                {method === 'transfer' && (
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Rekening Tujuan Transfer</p>
+                      <p className="mt-1 font-display text-sm font-bold text-gray-900">{bankAccount}</p>
+                      <p className="mt-1 text-xs text-gray-500">Cantumkan kode <strong>{code}</strong> pada berita transfer.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(bankAccount, 'dest')}
+                      className="shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-primary-50 hover:text-primary-700"
+                    >
+                      {copiedKey === 'dest' ? 'Tersalin' : 'Salin'}
+                    </button>
+                  </div>
+                )}
+
+                {method === 'ewallet' && (
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Nomor E-Wallet Resmi</p>
+                      <p className="mt-1 font-display text-base font-extrabold text-primary-800">{EWALLET_NUMBER}</p>
+                      <p className="text-xs font-medium text-gray-700">{EWALLET_HOLDER}</p>
+                      <p className="mt-1 text-xs text-gray-500">Cantumkan kode <strong>{code}</strong> pada catatan transfer.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(EWALLET_NUMBER, 'dest')}
+                      className="shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-primary-50 hover:text-primary-700"
+                    >
+                      {copiedKey === 'dest' ? 'Tersalin' : 'Salin'}
+                    </button>
+                  </div>
+                )}
+
+                {method === 'qris' && (
+                  <div className="flex flex-col items-center text-center">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">QRIS Resmi Digital Madinah</p>
+                    <div className="mt-2.5 flex h-36 w-36 items-center justify-center rounded-2xl border border-gray-200 bg-white p-3 shadow-inner">
+                      <svg viewBox="0 0 100 100" className="h-full w-full text-primary-950" aria-label="Kode QRIS Digital Madinah">
+                        <rect x="6" y="6" width="28" height="28" rx="4" fill="none" stroke="currentColor" strokeWidth="6" />
+                        <rect x="14" y="14" width="12" height="12" rx="2" fill="currentColor" />
+                        <rect x="66" y="6" width="28" height="28" rx="4" fill="none" stroke="currentColor" strokeWidth="6" />
+                        <rect x="74" y="14" width="12" height="12" rx="2" fill="currentColor" />
+                        <rect x="6" y="66" width="28" height="28" rx="4" fill="none" stroke="currentColor" strokeWidth="6" />
+                        <rect x="14" y="74" width="12" height="12" rx="2" fill="currentColor" />
+                        <path d="M44 10h8v8h-8zm0 16h14v8H44zm-34 18h16v8H10zm24 0h10v16H34zm18 0h14v8H52zm22 0h20v8H74zM44 68h10v26H44zm18-8h12v14H62zm18 14h14v20H80zM62 82h12v12H62z" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <p className="mt-2 text-xs font-semibold text-gray-800">Yayasan Digital Madinah · NMID: ID1026000012345</p>
+                    <p className="mt-0.5 text-[11px] text-gray-500">Pindai via m-Banking / E-Wallet &amp; tulis kode <strong>{code}</strong> di catatan.</p>
+                  </div>
+                )}
+              </div>
+
+              {notifiedEmail && (
+                <div className="mt-3 flex w-full items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-left text-xs text-emerald-800">
+                  <Mail className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    Instruksi pembayaran telah dikirim ke <strong>{notifiedEmail}</strong>.
+                  </span>
+                </div>
+              )}
+
+              <ol className="mt-5 w-full space-y-2.5 text-left text-xs text-gray-600">
                 {[
-                  method === 'transfer' && settings?.bank_account
-                    ? `Transfer ke rekening resmi: ${settings.bank_account}. Cantumkan kode donasi pada berita transfer.`
-                    : payHints[method],
                   'Simpan kode donasi untuk konfirmasi pembayaran. Status dapat dipantau di Riwayat Donasi.',
-                  'Pantau penyaluran dana di halaman Transparansi.',
+                  'Setelah pembayaran diverifikasi Amil, kwitansi PDF resmi dapat diunduh di halaman Riwayat.',
                 ].map((t, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold-100 text-xs font-bold text-gold-700">
+                  <li key={i} className="flex gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-[11px] font-bold text-gold-700">
                       {i + 1}
                     </span>
                     <span className="pt-0.5">{t}</span>
@@ -236,7 +305,7 @@ export default function DonateModal() {
                 ))}
               </ol>
 
-              <div className="mt-8 flex w-full gap-3">
+              <div className="mt-6 flex w-full gap-3">
                 <a href="#/transparansi" onClick={closeDonate} className="btn-secondary flex-1">
                   Lihat Laporan
                 </a>

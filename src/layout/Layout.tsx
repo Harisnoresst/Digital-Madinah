@@ -7,9 +7,8 @@ import Sidebar from './Sidebar';
 import MobileNav from './MobileNav';
 import ScrollProgress from './ScrollProgress';
 import Footer from './Footer';
-
 const PROTECTED_ROUTES = ['/program', '/riwayat', '/transparansi', '/privasi', '/profil'];
-const AUTH_ROUTES = ['/login', '/register', '/admin/login'];
+const AUTH_ROUTES = ['/login', '/register', '/lupa-sandi', '/reset-sandi', '/admin/login'];
 
 export default function Layout({ route, children }: { route: RoutePath; children: ReactNode }) {
   const { user } = useApp();

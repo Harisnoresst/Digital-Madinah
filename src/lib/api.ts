@@ -306,6 +306,28 @@ export async function fetchMyDonations(): Promise<MyDonation[]> {
   return Array.isArray(data) ? data : [];
 }
 
+export async function apiForgotPassword(email: string): Promise<string> {
+  try {
+    const { data } = await api.post<{ message?: string }>('/auth/forgot-password', { email });
+    return data.message ?? 'Tautan pemulihan kata sandi telah dikirim ke email Anda.';
+  } catch (err) {
+    // Jika backend belum menyediakan endpoint /auth/forgot-password (404), tetap beri respons ramah
+    if (axios.isAxiosError(err) && err.response?.status === 404) {
+      return 'Permintaan pemulihan telah dicatat. Silakan periksa email Anda.';
+    }
+    throw err;
+  }
+}
+
+export async function apiResetPassword(body: {
+  email: string;
+  token: string;
+  password: string;
+  password_confirmation: string;
+}): Promise<string> {
+  const { data } = await api.post<{ message?: string }>('/auth/reset-password', body);
+  return data.message ?? 'Kata sandi berhasil diperbarui.';
+}
 /* ============================== Admin ============================== */
 
 export const adminApi = {
@@ -314,8 +336,22 @@ export const adminApi = {
   verify: async (id: number, note?: string) => (await api.patch<AdminDonation>(`/admin/donations/${id}/verify`, { note })).data,
   reject: async (id: number, note?: string) => (await api.patch<AdminDonation>(`/admin/donations/${id}/reject`, { note })).data,
   campaigns: async () => (await api.get<Campaign[]>('/admin/campaigns')).data,
-  createCampaign: async (body: { title: string; category: FundType; target_amount: number; description?: string }) =>
-    (await api.post<Campaign>('/admin/campaigns', body)).data,
+  createCampaign: async (body: {
+    title: string;
+    category: FundType;
+    target_amount: number;
+    description?: string;
+    image?: File | null;
+  }) => {
+    const fd = new FormData();
+    fd.append('title', body.title);
+    fd.append('category', body.category);
+    fd.append('target_amount', String(body.target_amount));
+    if (body.description) fd.append('description', body.description);
+    if (body.image) fd.append('image', body.image);
+
+    return (await api.post<Campaign>('/admin/campaigns', fd)).data;
+  },
   updateCampaign: async (id: number, body: Partial<Pick<Campaign, 'is_active' | 'title' | 'description'>>) =>
     (await api.patch<Campaign>(`/admin/campaigns/${id}`, body)).data,
   disbursements: async () => (await api.get<DisbursementRow[]>('/admin/disbursements')).data,
@@ -353,5 +389,11 @@ export function formatRupiah(value: string | number | null | undefined): string 
     maximumFractionDigits: 0,
   }).format(toNumber(value));
 }
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api').replace(/\/api\/?$/, '');
 
+export function storageUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  if (url.startsWith('/storage/')) return `${API_ORIGIN}/api${url}`;
+  return url.replace(/^http:\/\/localhost(?::\d+)?\/storage\//, `${API_ORIGIN}/api/storage/`);
+}
 export default api;

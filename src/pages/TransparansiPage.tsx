@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarChart3, TrendingUp, Users, Target, HeartHandshake, FileText, Eye, ShieldCheck, RefreshCw, ChevronDown } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Target, HeartHandshake, FileText, Eye, ShieldCheck, RefreshCw, ChevronDown, BookOpen } from 'lucide-react';
 import { formatRupiah, toNumber } from '@/lib/api';
 import { compactRupiah, timeAgo } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
@@ -119,12 +119,31 @@ export default function TransparansiPage() {
 
       {/* Komitmen */}
       <Section tone="tint">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
-          <Reveal>
-            <span className="section-label">Komitmen Kami</span>
-            <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-gray-900">Terbuka tentang cara kami bekerja</h2>
-            <p className="mt-3 max-w-sm text-gray-600">Klik tiap poin untuk melihat penjelasannya.</p>
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.3fr]">
+          <Reveal className="flex flex-col justify-between">
+            <div>
+              <span className="section-label">Komitmen Kami</span>
+              <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-gray-900">Terbuka tentang cara kami bekerja</h2>
+              <p className="mt-3 max-w-sm text-gray-600">Klik tiap poin untuk melihat penjelasannya.</p>
+            </div>
+
+            {/* Kartu Kutipan Ayat Al-Qur'an tentang Amanah & Pencatatan */}
+            <div className="mt-8 max-w-md rounded-2xl border border-primary-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gold-400/20 text-gold-700">
+                  <BookOpen className="h-3.5 w-3.5" />
+                </span>
+                <span>QS. Al-Baqarah: 282</span>
+              </div>
+              <p dir="rtl" lang="ar" className="mt-3 text-right font-serif text-lg leading-loose text-primary-950">
+                وَلْيَكْتُب بَّيْنَكُمْ كَاتِبٌۢ بِالْعَدْلِ ۚ وَلَا يَأْبَ كَاتِبٌ أَن يَكْتُبَ كَمَا عَلَّمَهُ اللَّهُ
+              </p>
+              <p className="mt-2.5 text-xs italic leading-relaxed text-gray-600">
+                &ldquo;Dan hendaklah seorang penulis di antara kamu menuliskannya dengan benar. Janganlah penulis menolak untuk menuliskannya sebagaimana Allah telah mengajarkan kepadanya.&rdquo;
+              </p>
+            </div>
           </Reveal>
+
           <Reveal delay={100}>
             {commitments.map((c, i) => {
               const on = open === i;

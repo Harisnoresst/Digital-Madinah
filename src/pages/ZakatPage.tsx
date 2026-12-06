@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  Calculator, Info, Wallet, Gem, CheckCircle2, CircleAlert, ArrowRight, Percent, CalendarClock, Scale,
+  Calculator, Info, Wallet, Gem, CheckCircle2, CircleAlert, ArrowRight, Percent, CalendarClock, Scale, BookOpen,
 } from 'lucide-react';
 import { formatRupiah } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
@@ -11,21 +11,23 @@ import Reveal from '@/ui/Reveal';
 import Section from '@/ui/Section';
 
 const DEFAULT_NISAB = 85_000_000; // cadangan bila pengaturan server belum termuat
+const DEFAULT_GOLD_PRICE = 1_000_000;
 const RATE = 0.025;
 
 type Mode = 'penghasilan' | 'harta';
 
 const facts = [
   { icon: Percent, t: 'Tarif 2,5%', d: 'Dihitung dari penghasilan atau harta bersih setelah dikurangi hutang jatuh tempo.' },
-  { icon: Scale, t: 'Nishab 85 gram emas', d: 'Zakat wajib bila total bersih mencapai nishab (estimasi sekitar Rp 85 juta).' },
+  { icon: Scale, t: 'Nishab 85 gram emas', d: 'Zakat wajib bila total bersih mencapai nishab sesuai harga emas acuan terkini.' },
   { icon: CalendarClock, t: 'Haul satu tahun', d: 'Zakat harta wajib setelah dimiliki penuh selama satu tahun hijriah.' },
 ];
 
 export default function ZakatPage() {
   const app = useApp();
   const { openDonate } = app;
-  // Nisab = 85 gram emas x harga acuan yang diatur Superadmin
+  // Nishab = 85 gram emas x harga acuan yang diatur Superadmin
   const NISAB = app.settings?.nisab || DEFAULT_NISAB;
+  const goldPrice = app.settings?.gold_price_per_gram || DEFAULT_GOLD_PRICE;
 
   const [mode, setMode] = useState<Mode>('penghasilan');
   const [income, setIncome] = useState(0);
@@ -42,7 +44,8 @@ export default function ZakatPage() {
     return { net, zakat: Math.round(net * RATE), wajib: net >= NISAB, pct: Math.min(100, (net / NISAB) * 100) };
   }, [mode, income, other, wealth, debts, NISAB]);
 
-  const payAmount = result ? (monthly ? Math.round(result.zakat / 12) : result.zakat) : 0;
+  const isMonthly = mode === 'penghasilan' && monthly;
+  const payAmount = result ? (isMonthly ? Math.round(result.zakat / 12) : result.zakat) : 0;
 
   const handleDonateZakat = (payload: { amount?: number; fundType: string }) => {
     if (!isLoggedIn) {
@@ -238,8 +241,22 @@ export default function ZakatPage() {
                 </div>
               )}
 
-              <p className="mt-8 border-t border-white/10 pt-5 text-[11px] leading-relaxed text-primary-100/55">
-                Perhitungan bersifat estimasi (nishab memakai asumsi emas Rp 1.000.000/gram). Untuk kasus khusus, konsultasikan dengan amil atau ulama setempat.
+              {/* Kutipan Ayat Al-Qur'an tentang Zakat */}
+              <div className="mt-7 rounded-2xl border border-gold-400/20 bg-white/5 p-4">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300">
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>QS. At-Taubah: 103</span>
+                </div>
+                <p dir="rtl" lang="ar" className="mt-2 text-right font-serif text-base leading-loose text-white/95">
+                   خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا وَصَلِّ عَلَيْهِمْ ۖ إِنَّ صَلَاتَكَ سَكَنٌ لَّهُمْ ۗ وَاللَّهُ سَمِيعٌ عَلِيمٌ
+                </p>
+                <p className="mt-2 text-xs italic leading-relaxed text-primary-100/85">
+                  &ldquo;Ambillah zakat dari harta mereka (guna) menyucikan dan membersihkan mereka, dan doakanlah mereka karena sesungguhnya doamu adalah ketenteraman bagi mereka. Allah Maha Mendengar lagi Maha Mengetahui.&rdquo;
+                </p>
+              </div>
+
+              <p className="mt-6 border-t border-white/10 pt-5 text-[11px] leading-relaxed text-primary-100/55">
+                Perhitungan bersifat estimasi (nishab 85 gram dengan acuan emas {formatRupiah(goldPrice)}/gram). Untuk kasus khusus, konsultasikan dengan amil atau ulama setempat.
               </p>
             </div>
           </div>

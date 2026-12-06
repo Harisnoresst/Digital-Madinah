@@ -12,6 +12,8 @@ import PrivasiPage from '@/pages/PrivasiPage';
 import ProfilPage from '@/pages/ProfilPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
+import ResetPasswordPage from '@/pages/ResetPasswordPage';
 
 import AdminLoginPage from '@/pages/admin/AdminLoginPage';
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage';
@@ -40,17 +42,14 @@ function Routes() {
   const isSuperadminRoute =
     path === '/superadmin' || path.startsWith('/superadmin/');
 
-  // 1. Endpoint /admin/login -> selalu tampilkan form login glassmorphism
   if (isAdminLoginRoute) {
     return <AdminLoginPage onLoginSuccess={handleAdminLoginSuccess} />;
   }
 
-  // 2. Akses /admin* atau /superadmin* tanpa sesi -> tampilkan form login khusus
   if ((isAdminRoute || isSuperadminRoute) && !adminRole) {
     return <AdminLoginPage onLoginSuccess={handleAdminLoginSuccess} />;
   }
 
-  // 3. Proteksi role: Amil tidak bisa buka halaman Superadmin
   if (isSuperadminRoute && adminRole !== 'superadmin') {
     return (
       <AdminLoginPage
@@ -72,6 +71,8 @@ function Routes() {
         {path === '/profil' && <ProfilPage />}
         {path === '/login' && <LoginPage />}
         {path === '/register' && <RegisterPage />}
+        {path === '/lupa-sandi' && <ForgotPasswordPage />}
+        {path === '/reset-sandi' && <ResetPasswordPage />}
 
         {/* Admin Amil / Keuangan */}
         {path === '/admin' && <AdminDashboardPage />}

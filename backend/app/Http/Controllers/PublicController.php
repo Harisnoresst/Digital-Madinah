@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\DonationPendingMail;
 use App\Models\Campaign;
 use App\Models\Disbursement;
 use App\Models\Donation;
@@ -9,7 +10,7 @@ use App\Models\Setting;
 use App\Models\TransparencyStat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class PublicController extends Controller
@@ -102,6 +103,35 @@ class PublicController extends Controller
             'payment_method' => $data['payment_method'],
             'status' => Donation::PENDING,
         ]);
+
+        $contact = trim((string) $donation->donor_contact);
+        $recipientEmail = filter_var($contact, FILTER_VALIDATE_EMAIL)
+            ? $contact
+            : ($user && filter_var($user->email, FILTER_VALIDATE_EMAIL) ? $user->email : null);
+
+        if ($recipientEmail) {
+            $donation->load('campaign:id,title');
+            $programTitle = $donation->campaign?->title
+                ?: ('Program ' . ucfirst((string) ($donation->fund_type ?: 'ZISWAF')));
+
+            $rawFrontend = (string) env('FRONTEND_URL', 'http://localhost:5173');
+            $primaryFrontend = trim(explode(',', $rawFrontend)[0]);
+            $frontendUrl = rtrim($primaryFrontend ?: 'http://localhost:5173', '/');
+
+            try {
+                Mail::to($recipientEmail)->send(new DonationPendingMail(
+                    donorName: (string) ($donation->donor_name ?: 'Sahabat Dermawan'),
+                    programTitle: $programTitle,
+                    amount: (float) $donation->amount,
+                    referenceCode: (string) $donation->code,
+                    paymentMethod: (string) $donation->payment_method,
+                    bankAccount: (string) (Setting::get('bank_account') ?: '7189-2034-55 a.n. Yayasan Digital Madinah'),
+                    historyUrl: "{$frontendUrl}/#/riwayat",
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return response()->json([
             'message' => 'Donasi berhasil dicatat dan menunggu verifikasi pembayaran.',

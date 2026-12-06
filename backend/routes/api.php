@@ -18,6 +18,8 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/admin-login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 });
 
 // ---- Pengguna login (semua role) ----
@@ -64,3 +66,9 @@ Route::middleware(['auth:sanctum', 'role:superadmin'])->prefix('superadmin')->gr
     Route::get('/settings', [Superadmin\SettingController::class, 'show']);
     Route::put('/settings', [Superadmin\SettingController::class, 'update']);
 });
+
+Route::get('/storage/{path}', function (string $path) {
+    $fullPath = storage_path('app/public/' . $path);
+    abort_unless(is_file($fullPath), 404);
+    return response()->file($fullPath);
+})->where('path', '.*');

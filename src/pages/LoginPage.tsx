@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
-  HeartHandshake, Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, ShieldCheck,
+  Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, ShieldCheck,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { apiError } from '@/lib/api';
@@ -21,6 +21,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Arahkan otomatis setelah state user di AppContext benar-benar terbarui
+  useEffect(() => {
+    if (app.isAuthenticated && app.user) {
+      window.location.hash = getHomeRouteByRole(app.user.role);
+    }
+  }, [app.isAuthenticated, app.user]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
@@ -33,7 +40,10 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await app.login({ email, password, remember });
-      window.location.hash = getHomeRouteByRole(user.role);
+      // Cadangan navigasi setelah render state React selesai
+      setTimeout(() => {
+        window.location.hash = getHomeRouteByRole(user.role);
+      }, 0);
     } catch (err) {
       setError(apiError(err, 'Gagal masuk. Periksa kembali akun Anda.'));
     } finally {
@@ -137,9 +147,11 @@ export default function LoginPage() {
             {/* Logo & Judul */}
             <div className="flex flex-col items-center text-center">
               <a href="#/" className="inline-flex items-center gap-2.5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/30 bg-primary-600/90 text-white shadow-lg backdrop-blur-md">
-                  <HeartHandshake className="h-6 w-6" />
-                </span>
+                <img
+                  src="/images/madinah.png"
+                  alt="Logo Digital Madinah"
+                  className="h-11 w-11 object-contain brightness-125 drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]"
+                />
                 <span className="font-display text-xl font-extrabold tracking-tight text-white drop-shadow-sm">
                   Digital<span className="text-gold-300">&nbsp;Madinah</span>
                 </span>

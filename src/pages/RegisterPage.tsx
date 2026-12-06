@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
-  HeartHandshake, User, Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft,
+  User, Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { apiError } from '@/lib/api';
@@ -146,9 +146,11 @@ export default function RegisterPage() {
             {/* Logo & Judul */}
             <div className="flex flex-col items-center text-center">
               <a href="#/" className="inline-flex items-center gap-2.5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/30 bg-primary-600/90 text-white shadow-lg backdrop-blur-md">
-                  <HeartHandshake className="h-6 w-6" />
-                </span>
+                <img
+                  src="/images/madinah.png"
+                  alt="Logo Digital Madinah"
+                  className="h-11 w-11 object-contain brightness-125 drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]"
+                />
                 <span className="font-display text-xl font-extrabold tracking-tight text-white drop-shadow-sm">
                   Digital<span className="text-gold-300">&nbsp;Madinah</span>
                 </span>

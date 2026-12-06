@@ -159,9 +159,19 @@ export default function AdminLoginPage({
           </button>
         </form>
 
-        <p className="mt-7 text-center text-xs text-white/50">
-          Sistem otomatis mengarahkan ke dashboard sesuai hak akses akun.
-        </p>
+        <div className="mt-7 space-y-4 text-center">
+          <p className="text-xs text-white/50">
+            Sistem otomatis mengarahkan ke dashboard sesuai hak akses akun.
+          </p>
+          <div>
+            <a
+              href="#/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-emerald-300 transition hover:border-emerald-400/40 hover:bg-white/10 hover:text-emerald-200"
+            >
+              <span>&larr;</span> Kembali ke Beranda
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );

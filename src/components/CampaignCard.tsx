@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HeartHandshake, HandCoins, Home, GraduationCap, Users, ArrowRight, CalendarClock, CheckCircle2 } from 'lucide-react';
 import type { Campaign } from '@/lib/api';
-import { formatRupiah, toNumber } from '@/lib/api';
+import { formatRupiah, storageUrl, toNumber } from '@/lib/api';
 import { useInView } from '@/hooks/useInView';
 import { useApp } from '@/context/AppContext';
 
@@ -41,14 +41,26 @@ export default function CampaignCard({ campaign: c, index = 0 }: { campaign: Cam
     <article
       ref={ref}
       style={{ transitionDelay: `${Math.min(index, 5) * 70}ms` }}
-      className={`group card flex flex-col overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary-900/10 ${
-        inView ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-      }`}
+      className={`group card flex flex-col overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary-900/10 ${inView ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+        }`}
     >
-      <div className={`pattern-star relative flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br ${categoryGradient[c.category] ?? categoryGradient.Infak}`}>
-        <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-150" />
-        <Icon className="relative h-11 w-11 text-white/90 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-125" />
-        <span className="absolute left-3.5 top-3.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+      <div className={`pattern-star relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br ${categoryGradient[c.category] ?? categoryGradient.Infak}`}>
+        {c.image_url ? (
+          <>
+            <img
+              src={storageUrl(c.image_url)}
+              alt={c.title}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
+          </>
+        ) : (
+          <>
+            <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-150" />
+            <Icon className="relative h-11 w-11 text-white/90 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-125" />
+          </>
+        )}
+        <span className="absolute left-3.5 top-3.5 rounded-full bg-black/35 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
           {c.category}
         </span>
         {done && (
@@ -57,7 +69,6 @@ export default function CampaignCard({ campaign: c, index = 0 }: { campaign: Cam
           </span>
         )}
       </div>
-
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-base font-bold leading-snug text-gray-900">{c.title}</h3>
         <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-gray-600">{c.description}</p>
@@ -65,9 +76,8 @@ export default function CampaignCard({ campaign: c, index = 0 }: { campaign: Cam
         <div className="mt-4">
           <div className="h-2 overflow-hidden rounded-full bg-gray-100">
             <div
-              className={`h-full rounded-full transition-[width] duration-[1400ms] ease-out ${
-                done ? 'bg-gold-500' : 'bg-gradient-to-r from-primary-500 to-primary-400'
-              }`}
+              className={`h-full rounded-full transition-[width] duration-[1400ms] ease-out ${done ? 'bg-gold-500' : 'bg-gradient-to-r from-primary-500 to-primary-400'
+                }`}
               style={{ width: inView ? `${pct}%` : '0%', transitionDelay: '250ms' }}
             />
           </div>
@@ -94,11 +104,10 @@ export default function CampaignCard({ campaign: c, index = 0 }: { campaign: Cam
               <button
                 key={q}
                 onClick={() => setPicked(picked === q ? null : q)}
-                className={`chip flex-1 ${
-                  picked === q
-                    ? 'border-primary-600 bg-primary-600 text-white'
-                    : 'border-gray-200 text-gray-600 hover:border-primary-300 hover:text-primary-700'
-                }`}
+                className={`chip flex-1 ${picked === q
+                  ? 'border-primary-600 bg-primary-600 text-white'
+                  : 'border-gray-200 text-gray-600 hover:border-primary-300 hover:text-primary-700'
+                  }`}
               >
                 {q / 1000}rb
               </button>

@@ -13,10 +13,13 @@ import {
   Calendar,
   X,
   Sparkles,
+  FileDown,
+  MessageCircle,
 } from 'lucide-react';
 import { apiError, fetchMyDonations, formatRupiah, type MyDonation } from '@/lib/api';
 import { formatDateTime, METHOD_LABEL } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
+import { printDonationReceipt } from '@/lib/receiptPdf';
 import PageHeader from '@/ui/PageHeader';
 import CountUp from '@/ui/CountUp';
 import Reveal from '@/ui/Reveal';
@@ -35,6 +38,7 @@ interface DonationRecord {
   status: TxStatus;
   anonymous: boolean;
   doa?: string;
+  raw: MyDonation;
 }
 
 const STATUS_LABEL: Record<MyDonation['status'], TxStatus> = {
@@ -42,6 +46,13 @@ const STATUS_LABEL: Record<MyDonation['status'], TxStatus> = {
   pending: 'Menunggu',
   rejected: 'Ditolak',
 };
+
+const AMIL_WA_NUMBER = '628987096566';
+
+function buildAmilConfirmUrl(record: DonationRecord): string {
+  const text = `Assalamu'alaikum Amil Digital Madinah, saya ingin mengonfirmasi ulang pembayaran donasi dengan kode *${record.id}* (${record.program}) sebesar *${formatRupiah(record.amount)}* yang berstatus Ditolak. Berikut saya lampirkan bukti transfernya.`;
+  return `https://wa.me/${AMIL_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+}
 
 function toRecord(d: MyDonation): DonationRecord {
   return {
@@ -54,13 +65,14 @@ function toRecord(d: MyDonation): DonationRecord {
     status: STATUS_LABEL[d.status],
     anonymous: d.is_anonymous,
     doa: d.message ?? undefined,
+    raw: d,
   };
 }
 
 const CATEGORIES: ('Semua' | FundType)[] = ['Semua', 'Zakat', 'Infak', 'Sedekah', 'Wakaf'];
 
 export default function RiwayatPage() {
-  const { openDonate } = useApp();
+  const { openDonate, user } = useApp();
 
   const [category, setCategory] = useState<'Semua' | FundType>('Semua');
   const [query, setQuery] = useState('');
@@ -187,6 +199,28 @@ export default function RiwayatPage() {
           </Reveal>
         </div>
 
+        {/* Kartu Ayat Pengingat ZISWAF */}
+        <Reveal delay={200} className="mt-6 rounded-3xl border border-primary-900/10 bg-white p-6 shadow-sm sm:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="space-y-1.5 text-center sm:max-w-lg sm:text-left">
+              <span className="inline-flex items-center rounded-full bg-primary-50 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-700">
+                QS. Saba&rsquo; : 39
+              </span>
+              <p className="text-sm leading-relaxed text-gray-600">
+                Katakanlah, sesungguhnya Tuhanku melapangkan rezeki bagi siapa yang Dia kehendaki di antara hamba-Nya dan membatasinya bagi siapa yang Dia kehendaki. Apa pun yang kamu infakkan, niscaya Dia akan menggantinya, dan Dialah sebaik-baik pemberi rezeki.
+              </p>
+            </div>
+
+            <p
+              dir="rtl"
+              lang="ar"
+              className="text-center font-serif text-xl leading-[2.2] text-primary-900 sm:max-w-md sm:text-right sm:text-2xl"
+            >
+              قُلْ إِنَّ رَبِّي يَبْسُطُ الرِّزْقَ لِمَن يَشَاءُ مِنْ عِبَادِهِ وَيَقْدِرُ لَهُ ۚ وَمَا أَنفَقْتُم مِّن شَيْءٍ فَهُوَ يُخْلِفُهُ ۖ وَهُوَ خَيْرُ الرَّازِقِينَ
+            </p>
+          </div>
+        </Reveal>
+
         {/* Filter Kategori & Pencarian */}
         <div className="mt-8 flex flex-col justify-between gap-4 rounded-3xl border border-primary-900/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
           <div className="flex flex-wrap gap-2">
@@ -225,11 +259,13 @@ export default function RiwayatPage() {
               Memuat riwayat donasi...
             </div>
           )}
+
           {loadError && (
             <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-center text-sm font-medium text-red-700">
               {loadError}
             </div>
           )}
+
           {!loading && !loadError && filtered.length > 0 ? (
             filtered.map((item, idx) => (
               <Reveal
@@ -270,12 +306,33 @@ export default function RiwayatPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-gray-100 pt-3 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
                     <p className="font-display text-xl font-extrabold text-primary-700">
                       {formatRupiah(item.amount)}
                     </p>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {item.status === 'Berhasil' && (
+                        <button
+                          type="button"
+                          onClick={() => printDonationReceipt(item.raw, user?.name)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-primary-600/20 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100"
+                        >
+                          <FileDown className="h-3.5 w-3.5" /> PDF
+                        </button>
+                      )}
+
+                      {item.status === 'Ditolak' && (
+                        <a
+                          href={buildAmilConfirmUrl(item)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" /> Konfirmasi Amil
+                        </a>
+                      )}
+
                       <button
                         type="button"
                         onClick={() => setSelected(item)}
@@ -298,25 +355,28 @@ export default function RiwayatPage() {
                 </div>
               </Reveal>
             ))
-          ) : !loading && !loadError && (
-            <div className="rounded-3xl border border-primary-900/10 bg-white p-12 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-100 text-primary-700">
-                <History className="h-6 w-6" />
+          ) : (
+            !loading &&
+            !loadError && (
+              <div className="rounded-3xl border border-primary-900/10 bg-white p-12 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-100 text-primary-700">
+                  <History className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 font-display text-lg font-bold text-gray-900">
+                  Tidak ada riwayat ditemukan
+                </h3>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-gray-500">
+                  Coba ubah filter kategori atau kata kunci pencarian, atau mulai tunaikan kebaikan pertama Anda.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openDonate()}
+                  className="btn-primary mt-5"
+                >
+                  Tunaikan Donasi Sekarang
+                </button>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-gray-900">
-                Tidak ada riwayat ditemukan
-              </h3>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-gray-500">
-                Coba ubah filter kategori atau kata kunci pencarian, atau mulai tunaikan kebaikan pertama Anda.
-              </p>
-              <button
-                type="button"
-                onClick={() => openDonate()}
-                className="btn-primary mt-5"
-              >
-                Tunaikan Donasi Sekarang
-              </button>
-            </div>
+            )
           )}
         </div>
       </Section>
@@ -379,13 +439,36 @@ export default function RiwayatPage() {
                 {statusBadge(selected.status)}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="btn-primary mt-4 w-full justify-center !rounded-2xl"
-              >
-                Selesai
-              </button>
+              <div className="mt-4 flex gap-2">
+                {selected.status === 'Berhasil' && (
+                  <button
+                    type="button"
+                    onClick={() => printDonationReceipt(selected.raw, user?.name)}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-primary-600/20 bg-primary-50 px-4 py-3 text-sm font-semibold text-primary-700 transition hover:bg-primary-100"
+                  >
+                    <FileDown className="h-4 w-4" /> Unduh PDF
+                  </button>
+                )}
+
+                {selected.status === 'Ditolak' && (
+                  <a
+                    href={buildAmilConfirmUrl(selected)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+                  >
+                    <MessageCircle className="h-4 w-4" /> Konfirmasi Amil
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="btn-primary flex-1 justify-center !rounded-2xl"
+                >
+                  Selesai
+                </button>
+              </div>
             </div>
           </div>
         </div>

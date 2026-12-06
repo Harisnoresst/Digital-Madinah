@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck, Lock, EyeOff, Trash2, ServerCog, Check, X, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Lock, EyeOff, Trash2, ServerCog, Check, X, ArrowRight, BookOpen } from 'lucide-react';
 import PageHeader from '@/ui/PageHeader';
 import Reveal from '@/ui/Reveal';
 import Section from '@/ui/Section';
@@ -50,6 +50,28 @@ export default function PrivasiPage() {
             </Reveal>
           ))}
         </div>
+
+        {/* Kartu Kutipan Ayat Al-Qur'an tentang Amanah */}
+        <Reveal delay={200} className="mt-10">
+          <div className="rounded-3xl border border-primary-900/10 bg-ivory p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-xl">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-700">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gold-400/20 text-gold-700">
+                    <BookOpen className="h-4 w-4" />
+                  </span>
+                  <span>Landasan Amanah · QS. An-Nisa: 58</span>
+                </div>
+                <p className="mt-3 text-sm italic leading-relaxed text-gray-700">
+                  &ldquo;Sesungguhnya Allah menyuruh kamu menyampaikan amanat kepada yang berhak menerimanya, dan apabila kamu menetapkan hukum di antara manusia hendaklah kamu menetapkannya dengan adil.&rdquo;
+                </p>
+              </div>
+              <p dir="rtl" lang="ar" className="text-right font-serif text-xl leading-loose text-primary-950 sm:text-2xl lg:max-w-md">
+                إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا
+              </p>
+            </div>
+          </div>
+        </Reveal>
       </Section>
 
       <Section tone="tint">

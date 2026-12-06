@@ -16,9 +16,21 @@ const HERO_IMAGE =
   'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=2000&q=80';
 
 const quotes = [
-  { text: 'Barangsiapa meminjamkan kepada Allah dengan pinjaman yang baik, maka Allah akan melipatgandakan balasan itu untuknya.', src: 'QS. Al-Hadid: 11' },
-  { text: 'Perumpamaan orang yang menafkahkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh bulir.', src: 'QS. Al-Baqarah: 261 (ringkasan makna)' },
-  { text: 'Sedekah tidak akan mengurangi harta.', src: 'HR. Muslim' },
+  {
+    arabic: 'مَنْ ذَا الَّذِي يُقْرِضُ اللَّهَ قَرْضًا حَسَنًا فَيُضَاعِفَهُ لَهُ وَلَهُ أَجْرٌ كَرِيمٌ',
+    text: 'Siapakah yang mau meminjamkan kepada Allah pinjaman yang baik, maka Allah akan melipatgandakan (balasan) pinjaman itu untuknya, dan dia akan memperoleh pahala yang mulia.',
+    src: 'QS. Al-Hadid: 11',
+  },
+  {
+    arabic: 'مَثَلُ الَّذِينَ يُنْفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنْبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنْبُلَةٍ مِائَةُ حَبَّةٍ',
+    text: 'Perumpamaan orang yang menafkahkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh bulir, pada tiap-tiap bulir seratus biji.',
+    src: 'QS. Al-Baqarah: 261',
+  },
+  {
+    arabic: 'مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ',
+    text: 'Sedekah tidak akan mengurangi harta.',
+    src: 'HR. Muslim',
+  },
 ];
 
 const flow = [
@@ -114,11 +126,10 @@ export default function BerandaPage() {
                   key={n}
                   type="button"
                   onClick={() => setQuick(n)}
-                  className={`chip transition-all ${
-                    quick === n
+                  className={`chip transition-all ${quick === n
                       ? 'border-emerald-300 bg-emerald-400 font-bold text-emerald-950 shadow-lg shadow-emerald-950/30'
                       : 'border-white/25 bg-white/10 text-emerald-50 backdrop-blur-sm hover:border-emerald-300/70 hover:bg-white/15'
-                  }`}
+                    }`}
                 >
                   {n / 1000}rb
                 </button>
@@ -189,7 +200,14 @@ export default function BerandaPage() {
 
             <div className="relative border-t border-white/15 pt-5">
               <Quote className="mb-2 h-4 w-4 text-gold-300/70" />
-              <div key={q} className="min-h-[3.5rem] animate-fade-in">
+              <div key={q} className="min-h-[5.5rem] animate-fade-in">
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="mb-2 text-right font-serif text-base leading-loose text-white sm:text-lg"
+                >
+                  {quotes[q].arabic}
+                </p>
                 <p className="text-xs leading-relaxed text-emerald-50/90 sm:text-sm">
                   &ldquo;{quotes[q].text}&rdquo;
                 </p>
@@ -238,11 +256,10 @@ export default function BerandaPage() {
                     className="group flex w-full flex-col items-center text-center"
                   >
                     <span
-                      className={`relative flex h-16 w-16 items-center justify-center rounded-full transition-all duration-300 ${
-                        i <= step
+                      className={`relative flex h-16 w-16 items-center justify-center rounded-full transition-all duration-300 ${i <= step
                           ? 'bg-primary-600 text-white shadow-xl shadow-primary-600/30'
                           : 'bg-white text-gray-400 ring-1 ring-gray-200'
-                      } ${on ? 'scale-110' : ''}`}
+                        } ${on ? 'scale-110' : ''}`}
                     >
                       <f.icon className="h-7 w-7" />
                       {on && <span className="absolute inset-0 animate-ping rounded-full bg-primary-400/30" />}
@@ -282,14 +299,14 @@ export default function BerandaPage() {
           {loading
             ? [0, 1, 2].map((i) => <div key={i} className="skeleton h-80 rounded-3xl" />)
             : featured.map((c) => (
-                <div
-                  key={c.id}
-                  onClickCapture={(e) => requireAuth(e, 'membuka detail program & berdonasi')}
-                  className="cursor-pointer"
-                >
-                  <CampaignCard campaign={c} />
-                </div>
-              ))}
+              <div
+                key={c.id}
+                onClickCapture={(e) => requireAuth(e, 'membuka detail program & berdonasi')}
+                className="cursor-pointer"
+              >
+                <CampaignCard campaign={c} />
+              </div>
+            ))}
         </div>
         {!loading && featured.length === 0 && (
           <p className="mt-8 text-center text-sm text-gray-500">Belum ada program aktif. Coba lagi nanti.</p>

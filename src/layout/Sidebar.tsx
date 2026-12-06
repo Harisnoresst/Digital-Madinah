@@ -1,4 +1,4 @@
-import { HeartHandshake, Heart, LogOut, ArrowLeftRight } from 'lucide-react';
+import { Heart, LogOut, ArrowLeftRight } from 'lucide-react';
 import type { RoutePath } from '@/lib/router';
 import type { UserRole } from '@/lib/auth';
 import { useApp } from '@/context/AppContext';
@@ -40,9 +40,11 @@ export default function Sidebar({
         className="mx-3.5 flex h-11 items-center gap-3 rounded-xl"
         aria-label="Digital Madinah"
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 shadow-lg shadow-primary-900/50 transition-transform duration-300 group-hover/side:rotate-[360deg]">
-          <HeartHandshake className="h-5 w-5" />
-        </span>
+        <img
+          src="/images/madinah.png"
+          alt="Logo Digital Madinah"
+          className="h-11 w-11 shrink-0 object-contain brightness-125 drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)] transition-transform duration-300 group-hover/side:rotate-[360deg]"
+        />
         <span className="whitespace-nowrap font-display text-sm font-bold leading-tight opacity-0 transition-opacity duration-200 group-hover/side:opacity-100 group-focus-within/side:opacity-100">
           Digital <span className="text-gold-400">Madinah</span>
           <span className="block text-[10px] font-medium text-primary-200/70">

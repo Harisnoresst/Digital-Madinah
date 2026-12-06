@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    private function seedCampaigns(): void
+   private function seedCampaigns(): void
     {
         $campaigns = [
             [
@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Zakat Pengembangan Ummat',
                 'category' => 'Zakat',
                 'description' => 'Salurkan zakat Anda untuk memberdayakan ekonomi ummat, mendukung dakwah digital, dan pendidikan generasi madinah.',
+                'image_url' => '/images/umat.jpg',
                 'target_amount' => 500000000,
                 'collected_amount' => 342500000,
                 'donor_count' => 1284,
@@ -54,6 +55,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Sedekah Jumat Berkah',
                 'category' => 'Sedekah',
                 'description' => 'Nasi berkah setiap Jumat untuk para dhuafa, fakir miskin, dan musafir di sekitar masjid.',
+                'image_url' => '/images/jumber.jpg',
                 'target_amount' => 50000000,
                 'collected_amount' => 38750000,
                 'donor_count' => 2140,
@@ -64,6 +66,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Wakaf Sumur Ummat',
                 'category' => 'Wakaf',
                 'description' => 'Bangun sumur bor air bersih untuk desa-desa yang kesulitan air. Satu sumur, jutaan pahala yang terus mengalir.',
+                'image_url' => '/images/sumur.jpg',
                 'target_amount' => 150000000,
                 'collected_amount' => 62400000,
                 'donor_count' => 486,
@@ -74,6 +77,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Beasiswa Yatim & Dhuafa',
                 'category' => 'Infak',
                 'description' => 'Dukung pendidikan anak yatim dan keluarga dhuafa melalui beasiswa sekolah dan pelatihan keterampilan.',
+                'image_url' => '/images/panti.jpg',
                 'target_amount' => 300000000,
                 'collected_amount' => 178900000,
                 'donor_count' => 973,
@@ -84,6 +88,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Berbagi Takjil Ramadhan',
                 'category' => 'Sedekah',
                 'description' => 'Bagi-bagi takjil gratis setiap sore di bulan Ramadhan untuk pemacu jalan, buruh, dan musafir.',
+                'image_url' => '/images/berbagi.jpg',
                 'target_amount' => 75000000,
                 'collected_amount' => 75000000,
                 'donor_count' => 1820,
@@ -94,8 +99,9 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Wakaf Perpustakaan Digital',
                 'category' => 'Wakaf',
                 'description' => 'Wakaf buku, komputer, dan ruang belajar untuk membangun perpustakaan digital Islamic center.',
+                'image_url' => '/images/wakaf1.jpg',
                 'target_amount' => 200000000,
-                'collected_amount' => 45200000,
+                'collected_amount' => 145200000,
                 'donor_count' => 311,
                 'deadline' => '2027-09-30',
             ],
@@ -110,7 +116,7 @@ class DatabaseSeeder extends Seeder
     {
         if (TransparencyStat::query()->count() === 0) {
             TransparencyStat::create([
-                'total_collected' => 12500000000,
+                'total_collected' => 16500000000,
                 'total_donors' => 84215,
                 'total_campaigns_funded' => 156,
                 'total_distributed' => 9800000000,
@@ -132,12 +138,12 @@ class DatabaseSeeder extends Seeder
 
         // [kode, user, campaign, nama, kontak, nominal, jenis, anonim, metode, status, catatan, menit lalu]
         $rows = [
-            ['DM-DEMO01', $donor, 'zakat-pengembangan-madinah', 'Ahmad Fauzi', 'donatur@zakat.id', 12500000, 'Zakat', true, 'transfer', 'pending', null, 10],
+            ['DM-DEMO01', $donor, 'zakat-pengembangan-madinah', 'Ahmad Fauzi', 'donatur@zakat.id', 16500000, 'Zakat', true, 'transfer', 'pending', null, 10],
             ['DM-DEMO02', null, 'infak-beasiswa-yatim', 'Rina Kusuma', 'rina@example.com', 1500000, 'Infak', false, 'qris', 'pending', null, 28],
             ['DM-DEMO03', null, 'wakaf-sumur-ummat', 'PT Berkah Nusantara', 'finance@berkah.example', 20000000, 'Wakaf', false, 'transfer', 'pending', null, 60],
             ['DM-DEMO04', $donor, 'sedekah-jumat-berkah', 'Ahmad Fauzi', 'donatur@zakat.id', 500000, 'Sedekah', false, 'ewallet', 'confirmed', null, 60 * 24 * 2],
             ['DM-DEMO05', $donor, 'infak-beasiswa-yatim', 'Ahmad Fauzi', 'donatur@zakat.id', 300000, 'Infak', true, 'qris', 'confirmed', null, 60 * 24 * 9],
-            ['DM-DEMO06', null, 'zakat-pengembangan-madinah', 'Siti Aisyah', 'siti@example.com', 2500000, 'Zakat', false, 'transfer', 'confirmed', null, 60 * 24 * 12],
+            ['DM-DEMO06', null, 'zakat-pengembangan-madinah', 'Siti Aisyah', 'siti@example.com', 2500000, 'Zakat', false, 'transfer', 'confirmed', null, 60 * 24 * 20],
             ['DM-DEMO07', null, 'wakaf-perpustakaan', 'Hamba Allah', null, 1000000, 'Wakaf', true, 'qris', 'confirmed', null, 60 * 24 * 20],
             ['DM-DEMO08', null, 'infak-beasiswa-yatim', 'Dina Marlina', 'dina@example.com', 750000, 'Infak', false, 'transfer', 'rejected', 'Nominal mutasi tidak sesuai', 60 * 24 * 3],
         ];
@@ -167,7 +173,7 @@ class DatabaseSeeder extends Seeder
             ['Pesantren Tahfidz Al-Huda (45 Santri)', 'Fisabilillah', 'Zakat', 'Beasiswa Santri Tahfidz', 35000000, 'Kab. Bandung', 1],
             ['120 KK Warga Desa Cikajang', 'Miskin', 'Sedekah', 'Sedekah Pangan Dhuafa', 24000000, 'Garut', 4],
             ['Ibu Siti Aminah (Bantuan Medis)', 'Fakir', 'Zakat', 'Zakat Mal Penghasilan', 6500000, 'Kota Bandung', 8],
-            ['Hak Amil periode November', 'Amil', 'Zakat', 'Operasional Amil', 2500000, 'Kota Bandung', 12],
+            ['Hak Amil periode November', 'Amil', 'Zakat', 'Operasional Amil', 2500000, 'Kota Bandung', 16],
         ];
         foreach ($disb as [$recipient, $asnaf, $fund, $program, $amount, $region, $daysAgo]) {
             Disbursement::create([

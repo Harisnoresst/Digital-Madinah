@@ -1,5 +1,5 @@
 import Wave from '@/ui/Wave';
-import { HeartHandshake, Instagram, Twitter, Youtube, Mail, MapPin, Phone } from 'lucide-react';
+import { Instagram, Twitter, Youtube, Mail, MapPin, Phone } from 'lucide-react';
 
 export default function Footer({ mobilePad, darkEnd }: { mobilePad?: boolean; darkEnd?: boolean }) {
   return (
@@ -13,14 +13,16 @@ export default function Footer({ mobilePad, darkEnd }: { mobilePad?: boolean; da
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
             <div>
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white">
-                  <HeartHandshake className="h-5 w-5" />
-                </span>
+              <a href="#/" className="inline-flex items-center gap-2.5">
+                <img
+                  src="/images/madinah.png"
+                  alt="Logo Digital Madinah"
+                  className="h-10 w-10 object-contain brightness-125 drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
+                />
                 <span className="font-display text-lg font-bold text-white">
                   Digital<span className="text-gold-400">&nbsp;Madinah</span>
                 </span>
-              </div>
+              </a>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-primary-100/70">
                 Platform ZISWAF digital yang memuliakan privasi donatur: amanah, transparan, dan berdampak nyata.
               </p>

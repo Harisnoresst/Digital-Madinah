@@ -1,4 +1,4 @@
-import { HeartHandshake, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import type { RoutePath } from '@/lib/router';
 import { useApp } from '@/context/AppContext';
 import type { UserRole } from '@/lib/auth';
@@ -16,20 +16,22 @@ export default function MobileNav({ active, role = 'donatur' }: { active: RouteP
     <>
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between bg-primary-950/85 px-4 backdrop-blur-lg md:hidden">
         <a href="#/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white shadow-md shadow-primary-600/30">
-            <HeartHandshake className="h-4 w-4" />
-          </span>
+          <img
+            src="/images/madinah.png"
+            alt="Logo Digital Madinah"
+            className="h-8 w-8 object-contain brightness-125 drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
+          />
           <span className="font-display text-base font-bold tracking-tight text-white">
             Digital <span className="text-gold-500">Madinah</span>
           </span>
         </a>
         {!isStaff && (
-        <button
-          onClick={() => openDonate()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3.5 py-1.5 font-display text-xs font-bold text-primary-950 shadow-md shadow-gold-500/30 transition active:scale-95"
-        >
-          <Heart className="h-3.5 w-3.5" /> Donasi
-        </button>
+          <button
+            onClick={() => openDonate()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3.5 py-1.5 font-display text-xs font-bold text-primary-950 shadow-md shadow-gold-500/30 transition active:scale-95"
+          >
+            <Heart className="h-3.5 w-3.5" /> Donasi
+          </button>
         )}
       </header>
 

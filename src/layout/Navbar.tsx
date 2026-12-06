@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Menu, X, ShieldCheck, HeartHandshake, LogIn, ChevronDown, Settings, LogOut,
+  Menu, X, ShieldCheck, LogIn, ChevronDown, Settings, LogOut,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { navItems } from './navItems';
@@ -83,17 +83,18 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
 
   return (
     <header
-      className={`${
-        solid ? 'sticky top-0' : 'fixed inset-x-0 top-0'
-      } z-40 transition-all duration-300 ${
-        isSolid ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-transparent'
-      }`}
+      className={`${solid ? 'sticky top-0' : 'fixed inset-x-0 top-0'
+        } z-40 transition-all duration-300 ${isSolid ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-transparent'
+        }`}
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <a href="#/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-md shadow-primary-600/30 ring-1 ring-white/30">
-            <HeartHandshake className="h-5 w-5" />
-          </span>
+          <img
+            src="/images/madinah.png"
+            alt="Logo Digital Madinah"
+            className={`h-10 w-10 object-contain transition-all ${isSolid ? '' : 'brightness-125 drop-shadow-[0_2px_8px_rgba(255,255,255,0.2)]'
+              }`}
+          />
           <span className="font-display text-lg font-bold tracking-tight">
             <span className={isSolid ? 'text-gray-900' : 'text-white'}>Digital</span>
             <span className="text-gold-500">&nbsp;Madinah</span>
@@ -106,9 +107,8 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
               key={l.path}
               href={`#${l.path}`}
               onClick={(e) => handleNavClick(e, l.path)}
-              className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:rounded after:bg-gold-400 after:transition-transform hover:after:scale-x-100 ${
-                isSolid ? 'text-gray-600 hover:text-primary-700' : 'text-white/85 hover:text-white'
-              }`}
+              className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:rounded after:bg-gold-400 after:transition-transform hover:after:scale-x-100 ${isSolid ? 'text-gray-600 hover:text-primary-700' : 'text-white/85 hover:text-white'
+                }`}
             >
               {l.label}
             </a>
@@ -129,11 +129,10 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 onClick={() => setAccountOpen((v) => !v)}
                 aria-expanded={accountOpen}
                 aria-haspopup="menu"
-                className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-sm font-semibold transition-all ${
-                  isSolid
+                className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-sm font-semibold transition-all ${isSolid
                     ? 'border-gray-200 bg-white text-gray-800 shadow-sm hover:border-primary-300 hover:bg-primary-50/50'
                     : 'border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20'
-                }`}
+                  }`}
               >
                 {currentUser?.avatar ? (
                   <img
@@ -148,9 +147,8 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 )}
                 <span className="max-w-[130px] truncate">{displayName}</span>
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    accountOpen ? 'rotate-180' : ''
-                  } ${isSolid ? 'text-gray-500' : 'text-white/80'}`}
+                  className={`h-4 w-4 transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''
+                    } ${isSolid ? 'text-gray-500' : 'text-white/80'}`}
                 />
               </button>
 
@@ -193,11 +191,10 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           ) : (
             <a
               href="#/login"
-              className={`ml-2 inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all ${
-                isSolid
+              className={`ml-2 inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all ${isSolid
                   ? 'border-primary-600/30 text-primary-700 hover:bg-primary-50'
                   : 'border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
-              }`}
+                }`}
             >
               <LogIn className="h-4 w-4" /> Masuk
             </a>

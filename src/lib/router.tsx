@@ -10,6 +10,8 @@ export type RoutePath =
   | '/profil'
   | '/login'
   | '/register'
+  | '/lupa-sandi'
+  | '/reset-sandi'
   | '/admin/login'
   | '/admin'
   | '/admin/verifikasi'
@@ -31,6 +33,8 @@ const VALID_ROUTES: RoutePath[] = [
   '/profil',
   '/login',
   '/register',
+  '/lupa-sandi',
+  '/reset-sandi',
   '/admin/login',
   '/admin',
   '/admin/verifikasi',
