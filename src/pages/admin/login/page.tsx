@@ -28,10 +28,6 @@ export default function AdminLoginPage() {
     setIsLoading(true);
 
     try {
-<<<<<<< HEAD
-=======
-      // Sesuaikan endpoint API login backend Anda
->>>>>>> 8b7a363 (all page, frontend and backend)
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
