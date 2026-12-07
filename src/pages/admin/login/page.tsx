@@ -28,6 +28,10 @@ export default function AdminLoginPage() {
     setIsLoading(true);
 
     try {
+<<<<<<< HEAD
+=======
+      // Sesuaikan endpoint API login backend Anda
+>>>>>>> 8b7a363 (all page, frontend and backend)
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -43,8 +47,10 @@ export default function AdminLoginPage() {
       if (role !== "superadmin" && role !== "amil") {
         throw new Error("Akses ditolak. Akun ini bukan Amil atau Superadmin.");
       }
+      
       localStorage.setItem("admin_token", data.token);
       localStorage.setItem("admin_role", role);
+
       if (role === "superadmin") {
         window.location.href = "/admin/superadmin/dashboard";
       } else {
