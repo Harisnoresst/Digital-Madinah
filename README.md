@@ -196,4 +196,4 @@ Aplikasi berjalan di `http://localhost:5173` (atau jalankan `npm run build && np
 ## 📜 Integritas Akademik & Atribusi AI
 
 - **Prinsip Kejujuran Ilmiah (*Al-Shidq*):** Seluruh arsitektur sistem, basis data, pengujian *black-box*, dan pemetaan syariat merupakan karya autentik **Kelompok 9** Jurusan Teknik Informatika UIN Sunan Gunung Djati Bandung.
-- **Atribusi Penggunaan AI:** Perangkat *Generative AI* dimanfaatkan secara terbatas sebagai asisten dalam penelusuran konfigurasi teknis (*debugging* CORS dan optimasi *precache* PWA Workbox), pembuatan diagram arsitektur, serta penyuntingan dokumentasi. Seluruh implementasi akhir dan verifikasi dalil dipertanggungjawabkan penuh oleh seluruh anggota tim.
+- **Atribusi Penggunaan AI:** Perangkat *Generative AI* dimanfaatkan secara terbatas sebagai asisten dalam penelusuran konfigurasi teknis, pembuatan diagram arsitektur, serta penyuntingan dokumentasi. Seluruh implementasi akhir dan verifikasi dalil dipertanggungjawabkan penuh oleh seluruh anggota tim.
